@@ -88,6 +88,22 @@ def bind_editor(widget, *, variable=None, readonly=False, secret=False):
         widget.bind("<Shift-Tab>", traverse)
         if widget.tk.call("tk", "windowingsystem") == "x11":
             widget.bind("<ISO_Left_Tab>", traverse)
+            if not readonly:
+                # Tk on X11 normally inserts the clipboard beside selected text.
+                def paste_selection(_):
+                    if not widget.tag_ranges("sel"):
+                        return None
+                    try:
+                        text = widget.tk.call("::tk::GetSelection", widget, "CLIPBOARD")
+                    except tk.TclError:
+                        return "break"
+                    widget.edit_separator()
+                    widget.replace("sel.first", "sel.last", text)
+                    widget.edit_separator()
+                    widget.see("insert")
+                    return "break"
+
+                widget.bind("<<Paste>>", paste_selection)
     if history:
         widget.bind("<<Undo>>", lambda _: history.restore(False))
         widget.bind("<<Redo>>", lambda _: history.restore(True))

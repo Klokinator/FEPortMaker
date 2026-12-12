@@ -93,6 +93,8 @@ GBA exports use `_fe.png` and an indexed palette with 16 entries. Custom Engine 
 
 **Use cleaner result** follows the active project. **Open sheet** or **Ctrl+O** loads a saved sheet for separate inspection. Return to the cleaner result to edit cleanup settings.
 
+The largest view fits the available space at a whole-number zoom up to 8×. Its label shows the actual magnification. Turn off the 1× and 3× views or maximize the window for more room.
+
 ### Find a flicker
 
 1. Turn on **Compare before and after cleanup**. Both sides use the same downscale, palette, pose and box positions. **Highlight changes** marks pixels that differ from the resting face. The highlight is only for display.

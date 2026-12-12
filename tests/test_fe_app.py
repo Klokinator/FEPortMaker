@@ -132,6 +132,19 @@ def test_cleaner_to_preview():
         tabs.select(2)
         pump()
         pv = app.preview_tab
+        # Fit all three views on the Steam Deck's desktop without clipping.
+        root.geometry("1240x720+0+0")
+        pump()
+        for zoom, canvas in pv._targets():
+            assert canvas.winfo_width() >= zoom * fe_preview.FACE_W
+            assert canvas.winfo_height() >= zoom * fe_preview.FACE_H
+        assert 3 <= pv.large_zoom < 8
+        pv.zoom_vars[3].set(False)
+        pv.zoom_vars[1].set(False)
+        pump()
+        assert pv.large_zoom == 8
+        pv.zoom_vars[3].set(True)
+        pv.zoom_vars[1].set(True)
         pv.compare.set(True)
         pv.highlight.set(True)
         pump()

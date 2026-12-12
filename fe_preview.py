@@ -617,15 +617,20 @@ class PreviewTab(ttk.Frame):
         self.pair_canvases[0].bind("<Button-1>", lambda _: self.view.focus_set())
         self._bind_canvas(self.pair_canvases[1], lambda: self.pair_zoom)
         self.canvases: dict = {}
+        self.large_zoom = 8
         self.column = tk.Frame(self.view, bg=self.view["bg"])
         for z in ZOOMS:
             f = tk.Frame(self.view if z == 8 else self.column, bg=self.view["bg"])
-            tk.Label(f, text=f"{z}×" + ("  in-game size" if z == 1 else ""), bg=self.view["bg"],
-                     fg=muted, font=("Segoe UI", 9, "bold")).pack(side="top", anchor="w")
+            label = tk.Label(f, text=f"{z}×" + ("  in-game size" if z == 1 else ""), bg=self.view["bg"],
+                             fg=muted, font=("Segoe UI", 9, "bold"))
+            label.pack(side="top", anchor="w")
+            if z == 8:
+                self.large_label = label
             c = tk.Canvas(f, width=FACE_W * z, height=FACE_H * z, bg=canvas_bg, highlightthickness=0)
             c.pack(side="top", anchor="nw")
-            self._bind_canvas(c, lambda z=z: z)
+            self._bind_canvas(c, lambda z=z: self.large_zoom if z == 8 else z)
             self.canvases[z] = (f, c)
+        self.view.bind("<Configure>", self._fit_large)
         self.empty_label = tk.Label(self.view, bg=self.view["bg"], fg=muted, font=("Segoe UI", 11),
                                     justify="left", text=(
             "Nothing to preview yet.\n\nClean a portrait in the Sprite Cleaner tab, or use "
@@ -653,13 +658,29 @@ class PreviewTab(ttk.Frame):
     def _comparing(self):
         return self.compare.get() and self.before is not None
 
+    def _fit_large(self, event=None):
+        """Reserve the smaller views and fit the largest one at an integer zoom."""
+        if self._comparing() or not self.zoom_vars[8].get():
+            return
+        small = max((z for z in (3, 1) if self.zoom_vars[z].get()), default=0)
+        width = self.view.winfo_width() - (small * FACE_W + 16 if small else 0)
+        height = self.view.winfo_height() - self.large_label.winfo_reqheight()
+        zoom = max(1, min(8, width // FACE_W, height // FACE_H))
+        if zoom == self.large_zoom:
+            return
+        self.large_zoom = zoom
+        self.large_label.configure(text=f"{zoom}×" + ("  fit" if zoom < 8 else ""))
+        self.canvases[8][1].configure(width=FACE_W * zoom, height=FACE_H * zoom)
+        if event is not None and self.parts is not None:
+            self._redraw(force=True)
+
     def _targets(self):
         if self._comparing():
             yield self.pair_zoom, self.pair_canvases[1]
         else:
             for z in ZOOMS:
                 if self.zoom_vars[z].get():
-                    yield z, self.canvases[z][1]
+                    yield (self.large_zoom if z == 8 else z), self.canvases[z][1]
 
     # ------------------------------------------------------------ sources
     def project(self):
@@ -1033,9 +1054,10 @@ class PreviewTab(ttk.Frame):
         if self._comparing():
             self.pair.pack(fill="both", expand=True)
             return
-        if self.zoom_vars[8].get():
-            self.canvases[8][0].pack(side="left", anchor="nw", padx=(0, 16))
         small = [z for z in (3, 1) if self.zoom_vars[z].get()]
+        if self.zoom_vars[8].get():
+            self._fit_large()
+            self.canvases[8][0].pack(side="left", anchor="nw", padx=(0, 16 if small else 0))
         for z in small:
             self.canvases[z][0].pack(side="top", anchor="nw", pady=(0, 16))
         if small:

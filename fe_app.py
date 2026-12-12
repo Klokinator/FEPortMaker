@@ -351,7 +351,7 @@ class FEApp:
         # ---- body ----
         body = ttk.Frame(r, style="Bar.TFrame")
         body.pack(side="top", fill="both", expand=True)
-        self.side_w = int(round(380 * self._ui_scale()))
+        self.side_w = int(round((420 if sys.platform == "linux" else 380) * self._ui_scale()))
         side = ttk.Frame(body, padding=(8, 6), width=self.side_w)
         side.pack(side="right", fill="y")
         side.pack_propagate(False)
