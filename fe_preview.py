@@ -27,6 +27,7 @@ from tkinter import filedialog, ttk
 import numpy as np
 
 from fe_help import show_guide
+from fe_ui import bind_wheel
 
 SHEET_W, SHEET_H = 128, 112
 FACE_W, FACE_H = 96, 80
@@ -592,7 +593,7 @@ class PreviewTab(ttk.Frame):
         self.mini_canvas.pack(side="top", anchor="w")
 
         def bind_scroll(parent):
-            parent.bind("<MouseWheel>", lambda ev: scroll.yview_scroll(-int(ev.delta / 120), "units"))
+            bind_wheel(parent, lambda e, step: scroll.yview_scroll(-step, "units"))
             for child in parent.winfo_children():
                 if not isinstance(child, (ttk.Spinbox, ttk.Combobox)):
                     bind_scroll(child)

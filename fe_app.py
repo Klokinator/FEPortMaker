@@ -30,13 +30,15 @@ ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
+from fe_paths import CONFIG_DIR, ERROR_LOG
+
 try:
     import numpy as np
     from PIL import Image, ImageTk
 
     from fe_help import show_guide
     from fe_ui import (ACCENT, BG, BORDER, CANVAS_BG, FG, FIELD, HOVER, MONO, MUTED, PANEL, Worker, ZoomView,
-                     apply_dark_theme, ensure_rgba, hex_of, log_error)
+                       apply_dark_theme, bind_wheel, ensure_rgba, hex_of, log_error)
     import fe_image
     import fe_colours
     import fe_dnd
@@ -46,7 +48,8 @@ try:
 except Exception:  # pragma: no cover - startup failure path (pythonw has no console)
     _tb = traceback.format_exc()
     try:
-        with open(os.path.join(ROOT_DIR, "error.log"), "a", encoding="utf-8") as _f:
+        os.makedirs(os.path.dirname(ERROR_LOG), exist_ok=True)
+        with open(ERROR_LOG, "a", encoding="utf-8") as _f:
             _f.write(f"\n===== {time.strftime('%Y-%m-%d %H:%M:%S')} (fe_app) =====\n{_tb}\n")
     except Exception:
         pass
@@ -60,8 +63,8 @@ except Exception:  # pragma: no cover - startup failure path (pythonw has no con
         pass
     raise
 
-APP_TITLE = "FE Portrait Maker v0.95.4"
-SETTINGS_PATH = os.path.join(ROOT_DIR, "fe_settings.json")
+APP_TITLE = "FE Portrait Maker v0.96.0"
+SETTINGS_PATH = os.path.join(CONFIG_DIR, "fe_settings.json")
 IMG_TYPES = [("Images", "*.png *.jpg *.jpeg *.webp"), ("PNG", "*.png"), ("JPEG", "*.jpg *.jpeg"),
              ("WebP", "*.webp"), ("All files", "*.*")]
 MAX_COLORS = fe_portrait.MAX_COLORS
@@ -134,6 +137,7 @@ def load_fe_settings() -> dict:
 
 def save_fe_settings(s: dict) -> None:
     try:
+        os.makedirs(os.path.dirname(SETTINGS_PATH), mode=0o700, exist_ok=True)
         with open(SETTINGS_PATH, "w", encoding="utf-8") as f:
             json.dump(s, f, indent=2)
     except Exception:
@@ -427,7 +431,7 @@ class FEApp:
                                        command=lambda: self._palette_page(1))
         self.palette_next.pack(side="left")
         self.palette_offset = 0
-        self.palette_list.bind("<MouseWheel>", lambda e: self._palette_page(-1 if e.delta > 0 else 1))
+        bind_wheel(self.palette_list, lambda e, step: self._palette_page(-step))
         ttk.Label(self.palette_panel, style="Muted.TLabel", wraplength=self.side_w - 24,
                   text="The edited pixels use the closest original colours. Slot 0 is reserved for "
                        "the background. Switch back to resume editing roles.").pack(anchor="w")
@@ -528,7 +532,7 @@ class FEApp:
         rc.bind("<Button-1>", self._ramp_click)
         rc.bind("<Motion>", self._ramp_motion)
         rc.bind("<Leave>", lambda e: self._ramp_leave())
-        rc.bind("<MouseWheel>", lambda e: rc.yview_scroll(-1 if e.delta > 0 else 1, "units"))
+        bind_wheel(rc, lambda e, step: rc.yview_scroll(-step, "units"))
         rc.bind("<Configure>", lambda e: self.refresh_ramps())
 
     def _keys_ok(self) -> bool:

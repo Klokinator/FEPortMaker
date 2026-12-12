@@ -232,6 +232,8 @@ def test_parse_drop():
         assert [os.path.normcase(x) for x in got] == [os.path.normcase(os.path.normpath(a)),
                                                       os.path.normcase(os.path.normpath(b))]
         assert fe_dnd.image_paths(got) == [got[0]]
+        from pathlib import Path
+        assert fe_dnd.parse_drop(r, Path(a).as_uri()) == [os.path.normpath(a)]
 
 
 def test_review_regressions():

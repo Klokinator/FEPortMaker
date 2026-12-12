@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import tkinter as tk
+from urllib.request import url2pathname
 
 try:
     from tkinterdnd2 import DND_FILES, TkinterDnD
@@ -41,7 +42,7 @@ def parse_drop(widget: tk.Misc, data: str) -> list[str]:
     for it in items:
         p = str(it).strip().strip('"')
         if p.lower().startswith("file:///"):
-            p = p[8:] if os.name == "nt" else p[7:]
+            p = url2pathname(p[7:])
         if p and os.path.isfile(p):
             out.append(os.path.normpath(p))
     return out

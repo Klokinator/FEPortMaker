@@ -46,5 +46,8 @@ Desktop.ini
 .DS_Store
 
 # Only versioned release packages belong in Builds
+/build/
+/dist/
+/Builds/*.tar.gz
 *.zip
 !/Builds/FEPortMaker v[0-9]*.zip

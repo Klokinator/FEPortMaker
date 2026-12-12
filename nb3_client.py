@@ -65,6 +65,9 @@ class NB3Result:
 # API key storage (outside the project folder; never logged)
 # --------------------------------------------------------------------------
 def key_dir() -> str:
+    if sys.platform == "linux":
+        from fe_paths import CONFIG_DIR
+        return CONFIG_DIR
     if sys.platform == "win32":
         base = os.environ.get("APPDATA") or os.path.expanduser("~")
         return os.path.join(base, "FE Portrait Maker")

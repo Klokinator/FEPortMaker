@@ -14,6 +14,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -25,15 +26,15 @@ from tkinter import filedialog, messagebox, ttk
 import numpy as np
 from PIL import Image, ImageTk
 
-from fe_ui import ACCENT, BG, BORDER, CANVAS_BG, FG, FIELD, HOVER, MUTED, PANEL, Worker, ZoomView, log_error
+from fe_ui import ACCENT, BG, BORDER, CANVAS_BG, FG, FIELD, HOVER, MUTED, PANEL, Worker, ZoomView, bind_wheel, log_error
+from fe_paths import CONFIG_DIR, DATA_DIR
 import fe_dnd
 from fe_help import show_guide
 from fe_editing import bind_editor
 import nb3_client
 
-ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
-SETTINGS_PATH = os.path.join(ROOT_DIR, "nb3_settings.json")
-OUT_DIR = os.path.join(ROOT_DIR, "nb3_outputs")
+SETTINGS_PATH = os.path.join(CONFIG_DIR, "nb3_settings.json")
+OUT_DIR = os.path.join(DATA_DIR, "nb3_outputs")
 TITLE = "Portrait Maker"
 IMG_TYPES = [("Images", "*.png *.jpg *.jpeg *.webp *.gif *.bmp"), ("All files", "*.*")]
 PORTRAIT_LABEL = "GBA Portrait"
@@ -95,6 +96,21 @@ THINKING_CHOICES = ["default", "minimal", "medium", "high"]
 _FRAME_BOXES = ([(0, 0, 96, 80), (96, 16, 128, 48), (96, 48, 128, 64), (96, 64, 128, 80)]
                 + [(32 * c, 80 + 16 * r, 32 * c + 32, 96 + 16 * r) for r in range(2) for c in range(3)])
 
+def open_external(target: str) -> None:
+    if sys.platform == "linux":
+        # System desktop programs must use the system libraries, not PyInstaller's.
+        env = os.environ.copy()
+        if getattr(sys, "frozen", False):
+            env.pop("LD_LIBRARY_PATH", None)
+            if "LD_LIBRARY_PATH_ORIG" in env:
+                env["LD_LIBRARY_PATH"] = env["LD_LIBRARY_PATH_ORIG"]
+        subprocess.Popen(["xdg-open", target], env=env)
+    elif sys.platform == "win32" and os.path.isdir(target):
+        os.startfile(target)
+    else:
+        webbrowser.open(target)
+
+
 def compose_prompt(template: str, portrait: str, reference: str, changes: str, custom_engine=False) -> str:
     """Expand template tokens once, leaving braces in user-provided text alone."""
     fields = {"portrait": portrait.strip() or "character", "reference": reference.strip() or "character",
@@ -132,6 +148,7 @@ def load_settings() -> dict:
 
 def save_settings(s: dict) -> None:
     try:
+        os.makedirs(os.path.dirname(SETTINGS_PATH), mode=0o700, exist_ok=True)
         with open(SETTINGS_PATH, "w", encoding="utf-8") as f:
             json.dump(s, f, indent=2)
     except Exception:
@@ -465,7 +482,7 @@ class PortraitMakerTab(ttk.Frame):
         hc.bind("<Button-1>", self._hist_click)
         hc.bind("<Double-Button-1>", lambda e: self._hist_click(e) and self.result.open_viewer())
         hc.bind("<Button-3>", self._hist_menu)
-        hc.bind("<MouseWheel>", lambda e: hc.yview_scroll(-1 if e.delta > 0 else 1, "units"))
+        bind_wheel(hc, lambda e, step: hc.yview_scroll(-step, "units"))
         self.hist_menu = tk.Menu(hc, tearoff=False, bg=FIELD, fg=FG, activebackground=ACCENT,
                                  activeforeground="#ffffff")
         self.hist_menu.add_command(label="Send to Sprite Cleaner", command=self.send_result)
@@ -791,7 +808,7 @@ class PortraitMakerTab(ttk.Frame):
                            "enabled (paid tier). Each Generate is billed by Google.", wraplength=460,
                   justify="left").pack(anchor="w")
         ttk.Button(fr, text="Open AI Studio → API keys", takefocus=False,
-                   command=lambda: webbrowser.open(AI_STUDIO_KEYS)).pack(anchor="w", pady=(6, 8))
+                   command=lambda: open_external(AI_STUDIO_KEYS)).pack(anchor="w", pady=(6, 8))
         cur, src = nb3_client.load_api_key()
         var = tk.StringVar(value=cur if src == "file" else "")
         row = ttk.Frame(fr)
@@ -1154,10 +1171,7 @@ class PortraitMakerTab(ttk.Frame):
     def open_out_dir(self) -> None:
         os.makedirs(OUT_DIR, exist_ok=True)
         try:
-            if sys.platform == "win32":
-                os.startfile(OUT_DIR)  # noqa: S606 - opens Explorer on our own folder
-            else:
-                webbrowser.open("file://" + OUT_DIR)
+            open_external(OUT_DIR)
         except Exception as e:
             self.status_var.set(f"Could not open folder: {e}")
 

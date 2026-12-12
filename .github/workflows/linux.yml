@@ -1,0 +1,59 @@
+name: Linux and Steam Deck build
+on:
+  workflow_dispatch:
+  push:
+    branches: [release/linux]
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prepare build and test environment
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool openbox fonts-dejavu-core
+          python -m venv .venv
+          .venv/bin/python -m pip install --only-binary=:all: -r tools/requirements-linux.txt
+      - name: Build native archive
+        run: .venv/bin/python tools/build_linux.py
+      - name: Test packaged app on a 1280 x 800 desktop
+        run: |
+          mkdir -p "build/test install"
+          tar xzf Builds/*-linux-x86_64.tar.gz -C "build/test install"
+          xvfb-run -a -s "-screen 0 1280x800x24" bash -ec '
+            openbox &
+            sleep 1
+            .venv/bin/python tools/check_linux.py "build/test install"/*/FEPortMaker
+          '
+      - name: Run offline tests on Linux
+        if: success() || failure()
+        run: |
+          xvfb-run -a -s "-screen 0 1280x800x24" bash -ec '
+            openbox &
+            sleep 1
+            .venv/bin/python tools/run_tests.py
+          '
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-check
+          path: build/*.png
+          retention-days: 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x86_64
+          path: Builds/*-linux-x86_64.tar.gz
+          if-no-files-found: error
+          compression-level: 0

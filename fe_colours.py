@@ -17,7 +17,7 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 import numpy as np
 from PIL import Image, ImageTk
 
-from fe_ui import ACCENT, BORDER, CANVAS_BG, FG, MUTED, PANEL, ensure_rgba, hex_of, log_error
+from fe_ui import ACCENT, BORDER, CANVAS_BG, FG, MUTED, PANEL, bind_wheel, ensure_rgba, hex_of, log_error
 import fe_image
 import fe_dnd
 import fe_portrait
@@ -111,7 +111,7 @@ class ColourPicker(tk.Toplevel):
         c.bind("<ButtonRelease-1>", self._on_release)
         c.bind("<Motion>", self._on_motion)
         c.bind("<Leave>", lambda e: (self.hover_var.set(""), self.hover_sw.configure(bg=PANEL)))
-        c.bind("<MouseWheel>", self._on_wheel)
+        bind_wheel(c, self._on_wheel)
         for b in ("<ButtonPress-2>", "<ButtonPress-3>"):
             c.bind(b, self._pan_start)
         for b in ("<B2-Motion>", "<B3-Motion>"):
@@ -266,10 +266,10 @@ class ColourPicker(tk.Toplevel):
             return None
         return tuple(int(v) for v in np.median(blk[:, :3], 0).round())
 
-    def _on_wheel(self, e):
+    def _on_wheel(self, e, step):
         if self.arr is None:
             return
-        f = 1.25 if e.delta > 0 else 0.8
+        f = 1.25 if step > 0 else 0.8
         ns = min(64.0, max(0.05, self.scale * f))
         ix, iy = self._img_xy(e.x, e.y)
         self.scale = ns

@@ -1,0 +1,6 @@
+# Standalone x86-64 release environment (CPython 3.12)
+numpy==2.2.6
+scipy==1.15.3
+Pillow==12.3.0
+tkinterdnd2==0.7.0
+pyinstaller==6.22.3

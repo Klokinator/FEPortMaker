@@ -14,12 +14,13 @@ from tkinter import ttk
 import numpy as np
 from PIL import Image, ImageTk
 
-ERROR_LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "error.log")
+from fe_paths import ERROR_LOG
 
 
 def log_error(text: str) -> None:
     """Append a timestamped entry to error.log (never raises)."""
     try:
+        os.makedirs(os.path.dirname(ERROR_LOG), exist_ok=True)
         with open(ERROR_LOG, "a", encoding="utf-8") as f:
             f.write(f"\n===== {time.strftime('%Y-%m-%d %H:%M:%S')} =====\n{text}\n")
     except Exception:
@@ -37,7 +38,15 @@ ACCENT = "#4ea1ff"
 CANVAS_BG = "#16171a"
 CHECK_A = (58, 60, 66)
 CHECK_B = (44, 46, 51)
-MONO = ("Consolas", 10)
+MONO = ("monospace" if sys.platform == "linux" else "Consolas", 10)
+
+
+def bind_wheel(widget, callback):
+    """Pass the pointer event and a signed scroll step (+1 for wheel up)."""
+    widget.bind("<MouseWheel>", lambda e: callback(e, 1 if e.delta > 0 else -1))
+    if widget.tk.call("tk", "windowingsystem") == "x11":
+        widget.bind("<Button-4>", lambda e: callback(e, 1))
+        widget.bind("<Button-5>", lambda e: callback(e, -1))
 
 
 def hex_of(c) -> str:
@@ -57,6 +66,10 @@ def ensure_rgba(a: np.ndarray) -> np.ndarray:
 def apply_dark_theme(r: tk.Misc) -> None:
     """Apply the dark clam ttk theme used by all three tabs."""
     r.configure(bg=BG)
+    if sys.platform == "linux" and r.winfo_screenheight() <= 800:
+        # Keep the three-column workspace usable on the Deck's 1280x800 display.
+        r.tk.call("tk", "scaling", min(1.3, float(r.tk.call("tk", "scaling"))))
+        r.tk.call("font", "configure", "TkDefaultFont", "-size", 9)
     s = ttk.Style(r)
     s.theme_use("clam")
     s.configure(".", background=PANEL, foreground=FG, fieldbackground=FIELD, bordercolor=BORDER,
@@ -172,9 +185,7 @@ class ZoomView(ttk.Frame):
         self.placeholder = "Open an image (Ctrl+O)"
         c = self.canvas
         c.bind("<Configure>", self._on_configure)
-        c.bind("<MouseWheel>", self._on_wheel)
-        c.bind("<Button-4>", lambda e: self._wheel_step(e, 1))
-        c.bind("<Button-5>", lambda e: self._wheel_step(e, -1))
+        bind_wheel(c, self._wheel_step)
         for b in ("2", "3"):
             c.bind(f"<ButtonPress-{b}>", self._pan_begin)
             c.bind(f"<B{b}-Motion>", self._pan_move)
@@ -289,9 +300,6 @@ class ZoomView(ttk.Frame):
         m = 32 / self.zoom
         self.ox = min(max(self.ox, -cw / self.zoom + m), w - m)
         self.oy = min(max(self.oy, -ch / self.zoom + m), h - m)
-
-    def _on_wheel(self, e) -> None:
-        self._wheel_step(e, 1 if e.delta > 0 else -1)
 
     def _wheel_step(self, e, direction: int) -> None:
         if self.arr is None:

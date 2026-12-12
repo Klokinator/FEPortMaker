@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = (
     "Run FE Portrait Maker.bat", "requirements.txt", "docs/Guide.md",
     "fe_app.py", "fe_colours.py", "fe_dnd.py", "fe_editing.py", "fe_frames.py",
-    "fe_help.py", "fe_image.py", "fe_library.py", "fe_oklab.py", "fe_portrait.py",
+    "fe_help.py", "fe_image.py", "fe_library.py", "fe_oklab.py", "fe_paths.py", "fe_portrait.py",
     "fe_preview.py", "fe_ui.py", "nb3_client.py", "nb3_tab.py",
     "licenses/OKLab-MIT.txt", "data/fe_ramps.json", "data/ref_ramps.json",
     "data/gbafe_sheet.png", "data/refs/blade_hair.png", "data/refs/blade_skin.png",
