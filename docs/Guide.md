@@ -8,7 +8,7 @@ Skip this tab if you already have an image to clean. Each **Generate** request s
 
 ### Set up AI editing
 
-Open **API key** and enter a key from a [Google AI Studio](https://aistudio.google.com/apikey) project with billing enabled. **Test** checks the connection. The key is stored in your Windows user profile under `%APPDATA%\FE Portrait Maker\gemini_api_key.txt`. The app also accepts the environment variables `GEMINI_API_KEY` and `GOOGLE_API_KEY`.
+Open **API key** and enter a key from a [Google AI Studio](https://aistudio.google.com/apikey) project with billing enabled. **Test** checks the connection. The key is stored in your user profile under `%APPDATA%\FE Portrait Maker\gemini_api_key.txt` on Windows or `~/.config/fe-portrait-maker/gemini_api_key.txt` by default on Linux. The app also accepts the environment variables `GEMINI_API_KEY` and `GOOGLE_API_KEY`.
 
 ### Choose an input size
 

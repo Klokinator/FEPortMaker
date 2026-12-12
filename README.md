@@ -2,7 +2,11 @@
 
 Prepare **128 × 112 Fire Emblem portrait sheets**, adjust their palettes, and check blinks and speech before saving. Sprite Cleaner and Preview work offline. The optional Portrait Maker tab sends edits to Google's Nano Banana 3 using your own paid Gemini API key.
 
-**[Download v0.95.4](Builds/FEPortMaker%20v0.95.4.zip)** · [All builds](Builds/) · [User guide](docs/Guide.md)
+**[Download v0.96.0 for Linux and Steam Deck](https://github.com/Klokinator/FEPortMaker/releases/download/v0.96.0/FEPortMaker-v0.96.0-linux-x86_64.tar.gz)** · [Windows ZIP](Builds/FEPortMaker%20v0.96.0.zip) · [All builds](Builds/) · [User guide](docs/Guide.md)
+
+## Run on Linux or Steam Deck
+
+Switch to **Desktop Mode** on Steam Deck. Extract the Linux archive into your Home folder, open the extracted folder and launch **FEPortMaker**. Keep the adjacent `_internal` folder in place. Python and the editor libraries are included. See the [Linux guide](docs/Linux.md) for permissions, controls and file locations.
 
 ## Run on Windows
 
@@ -32,9 +36,9 @@ For a costume edit that changed the hair or skin colours, send the original gene
 
 ## Local files and privacy
 
-Generated images and prompt history stay in `nb3_outputs/`. Preferences and drafts live in `fe_settings.json` and `nb3_settings.json`. The editor stores the Gemini key separately in the user profile. It also accepts `GEMINI_API_KEY` or `GOOGLE_API_KEY`.
+Generated images and prompt history stay in `nb3_outputs/`. Preferences and drafts live in `fe_settings.json` and `nb3_settings.json`. Windows keeps these files in the app folder. Linux uses [per-user directories](docs/Linux.md#local-data). The editor stores the Gemini key in the user profile. It also accepts `GEMINI_API_KEY` or `GOOGLE_API_KEY`.
 
-Git ignores local history, image exports, previews, settings, logs and virtual environments. Share a release ZIP from **Builds**. Back up your history and preferences before replacing an installation.
+Git ignores local history, image exports, previews, settings, logs and virtual environments. Share a package from [GitHub Releases](https://github.com/Klokinator/FEPortMaker/releases). Back up your history and preferences before replacing an installation.
 
 ## Development
 

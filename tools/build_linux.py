@@ -27,6 +27,7 @@ def build():
         dnd = Path(tkinterdnd2.__file__).parent / "tkdnd/linux-x64"
         args = [sys.executable, "-m", "PyInstaller", "--onedir", "--noupx",
                 "--name", "FEPortMaker", "--log-level", "WARN",
+                "--hidden-import", "PIL._tkinter_finder",
                 "--add-data", f"{dnd}:tkinterdnd2/tkdnd/linux-x64"]
         for file in FILES:
             path = ROOT / file

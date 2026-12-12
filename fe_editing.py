@@ -86,6 +86,8 @@ def bind_editor(widget, *, variable=None, readonly=False, secret=False):
     if multiline:
         widget.bind("<Tab>", traverse)
         widget.bind("<Shift-Tab>", traverse)
+        if widget.tk.call("tk", "windowingsystem") == "x11":
+            widget.bind("<ISO_Left_Tab>", traverse)
     if history:
         widget.bind("<<Undo>>", lambda _: history.restore(False))
         widget.bind("<<Redo>>", lambda _: history.restore(True))
@@ -93,6 +95,8 @@ def bind_editor(widget, *, variable=None, readonly=False, secret=False):
         def redo(_):
             widget.event_generate("<<Redo>>")
             return "break"
+        # X11 maps Ctrl+Y to paste the selection on some Tk versions.
+        widget.bind("<Control-y>", redo)
         widget.bind("<Control-Shift-Z>", redo)
         widget.bind("<Control-Shift-z>", redo)
 

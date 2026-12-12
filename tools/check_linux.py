@@ -53,8 +53,11 @@ def check(executable):
             with Image.open(result) as image:
                 assert image.size == (128, 112) and image.mode == "P"
                 image.load()
-            for tab in ("preview", "maker"):
-                key("ctrl+Tab")
+            for tab, x in (("preview", "315"), ("maker", "70")):
+                subprocess.run(["xdotool", "search", "--onlyvisible", "--name",
+                                "FE Portrait Maker .*render.jpg", "mousemove", "--window",
+                                "%1", x, "18", "click", "1"], check=True)
+                time.sleep(0.5)
                 ImageGrab.grab().save(screenshots / (tab + ".png"))
             key("F1")
             assert window("FEPortMaker help")

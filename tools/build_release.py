@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
-    "Run FE Portrait Maker.bat", "requirements.txt", "docs/Guide.md",
+    "Run FE Portrait Maker.bat", "requirements.txt", "docs/Guide.md", "docs/Linux.md",
     "fe_app.py", "fe_colours.py", "fe_dnd.py", "fe_editing.py", "fe_frames.py",
     "fe_help.py", "fe_image.py", "fe_library.py", "fe_oklab.py", "fe_paths.py", "fe_portrait.py",
     "fe_preview.py", "fe_ui.py", "nb3_client.py", "nb3_tab.py",
